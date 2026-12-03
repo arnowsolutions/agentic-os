@@ -310,39 +310,59 @@ async def login(request: Request, body: LoginRequest):
             status_code=429,
         )
 
-    # 2. Find user by email
-    user = identity_module.get_user_by_email(email)
-    if not user:
-        _web_limiter.record(email, False, ip)
-        _log_web_auth(email, False, "user_not_found", ip, ua)
-        return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
+    # 2-4. Authenticate.
+    # Default AUTH_MODE=local: accounts live in data/local_users.json — a plain
+    # email/password store for a personal box (owner, family, clients).
+    # AUTH_MODE=crm keeps the original department identity flow unchanged.
+    import os as _os
+    auth_mode = _os.environ.get("AUTH_MODE", "local").strip().lower()
 
-    crm_id = user.get("id", "")
+    if auth_mode == "local":
+        from modules import local_users as _local_users
+        record = _local_users.verify(email, body.password)
+        if not record:
+            _web_limiter.record(email, False, ip)
+            _log_web_auth(email, False, "local_auth_failed", ip, ua)
+            return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
+        crm_id = record["user_id"]
+        role = record.get("role", "owner")
+        credential = {"must_reset": False}
+        _web_limiter.record(email, True, ip)
+        _log_web_auth(email, True, "success", ip, ua)
+    else:
+        # 2. Find user by email
+        user = identity_module.get_user_by_email(email)
+        if not user:
+            _web_limiter.record(email, False, ip)
+            _log_web_auth(email, False, "user_not_found", ip, ua)
+            return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
 
-    # 3. Load credential and verify password
-    credential = identity_module.get_credential(crm_id)
-    if not credential:
-        _web_limiter.record(email, False, ip)
-        _log_web_auth(email, False, "no_credential", ip, ua)
-        return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
+        crm_id = user.get("id", "")
 
-    stored_hash = credential.get("password_hash", "")
-    if not _verify_password(body.password, stored_hash):
-        _web_limiter.record(email, False, ip)
-        _log_web_auth(email, False, "wrong_password", ip, ua)
-        return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
+        # 3. Load credential and verify password
+        credential = identity_module.get_credential(crm_id)
+        if not credential:
+            _web_limiter.record(email, False, ip)
+            _log_web_auth(email, False, "no_credential", ip, ua)
+            return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
 
-    # 4. Check credential status
-    if credential.get("status") != "active":
-        _log_web_auth(email, False, "inactive_credential", ip, ua)
-        return JSONResponse(
-            {"detail": "Account is not active. Contact an administrator."},
-            status_code=403,
-        )
+        stored_hash = credential.get("password_hash", "")
+        if not _verify_password(body.password, stored_hash):
+            _web_limiter.record(email, False, ip)
+            _log_web_auth(email, False, "wrong_password", ip, ua)
+            return JSONResponse({"detail": "Invalid email or password."}, status_code=401)
 
-    # 5. Record successful auth
-    _web_limiter.record(email, True, ip)
-    role = user.get("category", "user").lower()
+        # 4. Check credential status
+        if credential.get("status") != "active":
+            _log_web_auth(email, False, "inactive_credential", ip, ua)
+            return JSONResponse(
+                {"detail": "Account is not active. Contact an administrator."},
+                status_code=403,
+            )
+
+        # 5. Record successful auth
+        _web_limiter.record(email, True, ip)
+        role = user.get("category", "user").lower()
     _log_web_auth(email, True, "success", ip, ua)
 
     # 6. Create session
