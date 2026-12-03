@@ -2620,9 +2620,15 @@ import json
 
 _SUPABASE_URL = "https://supabase.srv1738752.hstgr.cloud"
 _SUPABASE_KEY = ""
-_SUPABASE_KEY_PATH = Path("/root/projects/call-schedule-app/.supabase_key")
-if _SUPABASE_KEY_PATH.exists():
-    _SUPABASE_KEY = _SUPABASE_KEY_PATH.read_text().strip()
+_SUPABASE_KEY_PATH = Path(
+    os.environ.get("SUPABASE_KEY_PATH", "/app/data/.supabase_key")
+)
+try:
+    if _SUPABASE_KEY_PATH.exists():
+        _SUPABASE_KEY = _SUPABASE_KEY_PATH.read_text().strip()
+except OSError:
+    # unreadable or missing key file must not stop startup; env fallback below
+    _SUPABASE_KEY = ""
 if not _SUPABASE_KEY:
     _SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
 
