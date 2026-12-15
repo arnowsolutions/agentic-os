@@ -11,7 +11,13 @@ from pathlib import Path
 # Ensure project modules are importable
 sys.path.insert(0, str(Path(__file__).parent))
 
-from modules.google_workspace import GoogleWorkspace
+try:
+    from modules.google_workspace import GoogleWorkspace  # optional; unused here, SMTP path handles sending
+    _HAS_GOOGLE_WS = True
+except ImportError:
+    GoogleWorkspace = None
+    _HAS_GOOGLE_WS = False
+
 from modules.smtp_sender import send_email_smart
 
 

@@ -51,6 +51,7 @@ from modules import generalist_routes
 from modules import birthday as birthday_module
 from modules.agent_executor import _resolve_hermes_bin, _resolve_opencode_bin
 from modules import site_analytics
+from modules import bookmarks as bookmarks_module
 
 setup_logging()
 logger = logging.getLogger("agentic_os.server")
@@ -70,6 +71,9 @@ async def session_enforcement(request: Request, call_next):
 
     # Allowlist paths that don't need auth
     if path.startswith(_settings.VAPI_ENDPOINT_PATH) or path.startswith("/vapi/"):
+        return await call_next(request)
+    # Public home-screen bookmark kits — these links go to end users
+    if path == "/k" or path.startswith("/k/"):
         return await call_next(request)
     if path in {"/api/auth/login", "/api/auth/logout", "/api/status", "/login", "/favicon.svg", "/favicon.ico", "/api/pdf/images2pdf"}:
         return await call_next(request)
@@ -230,6 +234,8 @@ app.include_router(chat_routes.router)
 app.include_router(generalist_routes.router)
 app.include_router(birthday_module.router)
 app.include_router(site_analytics.router)
+app.include_router(bookmarks_module.api)
+app.include_router(bookmarks_module.public)
 
 app.add_middleware(
     CORSMiddleware,

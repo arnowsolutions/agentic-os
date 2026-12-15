@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add {{APP_NAME}} to your Home Screen</title>
+<meta name="theme-color" content="{{THEME}}">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="{{SHORT_NAME}}">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <img class="icon" src="icons/icon-192.png" alt="{{APP_NAME}}" width="104" height="104">
+    <h1>Put {{APP_NAME}} on your<br>Home&nbsp;Screen</h1>
+    <p class="sub">Pick your phone — it takes about five seconds.</p>
+  </header>
+
+  <p id="forwarding" hidden style="text-align:center;color:var(--muted);font-size:13.5px;margin:6px 0 0">
+    Opening your iPhone steps…
+  </p>
+
+  <div class="card">
+    <div class="btn-row" style="margin-top:0">
+      <a class="btn" href="ios.html">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M16.5 2.25c0 1.36-.55 2.6-1.4 3.5-.9.96-2.2 1.68-3.45 1.58-.16-1.28.5-2.6 1.32-3.46.9-.94 2.35-1.6 3.53-1.62zM20.4 17.02c-.55 1.27-.82 1.84-1.53 2.96-.99 1.56-2.38 3.5-4.11 3.51-1.53.02-1.93-.99-4.01-.98-2.08.01-2.52.99-4.04.97-1.73-.02-3.05-1.76-4.04-3.31-2.77-4.32-3.06-9.4-1.35-12.1 1.21-1.91 3.13-3.03 4.93-3.03 1.83 0 2.98.99 4.5.99 1.47 0 2.36-.99 4.48-.99 1.6 0 3.3.87 4.51 2.36-3.96 2.15-3.32 7.76.66 9.62z"/></svg>
+        iPhone / iPad
+      </a>
+      <a class="btn secondary" href="android.html">
+        <svg viewBox="0 0 24 24" fill="currentColor" style="width:18px;height:18px"><path d="M17.6 9.5 13.9 3a2.3 2.3 0 0 0-4 0L6.2 9.5A2.3 2.3 0 0 0 8.2 13h7a2.3 2.3 0 0 0 2-3.5zM6.4 14.5l-3.8 6.6a2.3 2.3 0 0 0 2 3.4h7.6a2.3 2.3 0 0 0 2-3.4l-3.8-6.6a2.3 2.3 0 0 0-4 0z"/></svg>
+        Android
+      </a>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="thumb-wrap" style="overflow:hidden">
+      <img class="thumb" src="icons/icon-192.png" alt="" width="60" height="60">
+      <div class="meta">
+        <div class="nm">{{APP_NAME}}</div>
+        <div class="url">{{TARGET_URL}}</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="foot">
+    This adds a shortcut to <b>{{HOST}}</b> — nothing is installed from an app store,
+    and nothing is charged. Remove it any time by long-pressing the icon.
+  </p>
+</main>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var params = new URLSearchParams(location.search);
+  if (params.get("stay") === "1") return;   // ?stay=1 disables the auto-forward
+
+  var isIPad = /iPad/i.test(ua) ||
+               (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  var isIPhone = /iPhone|iPod/i.test(ua);
+  var isAndroid = /Android/i.test(ua);
+
+  if (isIPhone || isIPad) {
+    document.getElementById("forwarding").hidden = false;
+    setTimeout(function () { location.replace("ios.html"); }, 350);
+  } else if (isAndroid) {
+    document.getElementById("forwarding").hidden = false;
+    document.getElementById("forwarding").textContent = "Opening your Android steps…";
+    setTimeout(function () { location.replace("android.html"); }, 350);
+  }
+})();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
+</body>
+</html>

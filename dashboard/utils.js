@@ -123,6 +123,7 @@ const NAV_CONFIG = {
       items: [
         { page: 'dashboard',       icon: '▸', label: 'Dashboard',       title: 'Dashboard',       breadcrumb: 'System overview' },
         { page: 'tools',           icon: '▸', label: 'My Tools',        title: 'My Tools',        breadcrumb: 'NotebookLM, Cron, KB, Hermes & more' },
+        { page: 'bookmarks', icon: '▾', label: 'Bookmarks', title: 'Home Screen Bookmarks', breadcrumb: 'Add-to-home-screen links' },
         { page: 'chat',            icon: '▸', label: 'AI Chat',         title: 'AI Chat',         breadcrumb: 'Multi-agent terminal' },
         { page: 'calendar',        icon: '▸', label: 'Calendar',        title: 'Calendar of Events', breadcrumb: 'Vacation, call schedule & events' },
         { page: 'morning-briefing',icon: '▸', label: 'Briefings & Cron',title: 'Briefings & Cron', breadcrumb: 'Outgoing briefs, cron jobs & scheduled deliveries' },

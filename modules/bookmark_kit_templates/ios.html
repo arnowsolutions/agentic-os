@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add {{APP_NAME}} to your Home Screen</title>
+<meta name="theme-color" content="{{THEME}}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="{{SHORT_NAME}}">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+{{CSS}}
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <span class="chip">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 2.25c0 1.36-.55 2.6-1.4 3.5-.9.96-2.2 1.68-3.45 1.58-.16-1.28.5-2.6 1.32-3.46.9-.94 2.35-1.6 3.53-1.62zM20.4 17.02c-.55 1.27-.82 1.84-1.53 2.96-.99 1.56-2.38 3.5-4.11 3.51-1.53.02-1.93-.99-4.01-.98-2.08.01-2.52.99-4.04.97-1.73-.02-3.05-1.76-4.04-3.31-2.77-4.32-3.06-9.4-1.35-12.1 1.21-1.91 3.13-3.03 4.93-3.03 1.83 0 2.98.99 4.5.99 1.47 0 2.36-.99 4.48-.99 1.6 0 3.3.87 4.51 2.36-3.96 2.15-3.32 7.76.66 9.62z"/></svg>
+    iPhone &amp; iPad
+  </span>
+
+  <header class="hero">
+    <img class="icon" src="icons/apple-touch-icon.png" alt="{{APP_NAME}}" width="104" height="104">
+    <h1>Add {{APP_NAME}} to your Home&nbsp;Screen</h1>
+    <p class="sub">A few taps in Safari, then the icon opens the site full-screen, with no address bar.</p>
+  </header>
+
+  <!-- shown only when the page is open inside Facebook / Instagram / etc. -->
+  <div class="notice warn" id="inapp" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v5"/><path d="M12 17.5v.01"/><path d="M10.3 3.9 2.6 17.4A2 2 0 0 0 4.3 20.4h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    <div><b>You're in an app's built-in browser.</b> Tap the <kbd>⋯</kbd> or <kbd>↗</kbd> menu and choose <b>Open in Safari</b> first — otherwise iOS won't offer "Add to Home Screen".</div>
+  </div>
+
+  <div class="notice warn" id="notsafari" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 9v5"/><path d="M12 17.5v.01"/><path d="M10.3 3.9 2.6 17.4A2 2 0 0 0 4.3 20.4h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>
+    <div><b>Open this page in Safari.</b> In another browser it can only download the file — it cannot install a profile or create the icon. Copy the link into Safari.</div>
+  </div>
+
+  <!-- already installed -->
+  <section class="card" id="installed" hidden>
+    <div class="done-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg></div>
+    <p style="text-align:center;margin:0;font-size:15px">
+      <b>{{APP_NAME}} is already on this Home Screen.</b><br>
+      <span style="color:var(--muted);font-size:13.5px">Close this tab and look for the icon.</span>
+    </p>
+  </section>
+
+  <!-- PRIMARY: the manual route — the only one that always works -->
+  <section class="card">
+    <h2 class="card-title">Recommended — the reliable way</h2>
+    <ol class="steps">
+      <li>
+        <span class="num">1</span>
+        <div class="step-text">
+          Open this page in <strong>Safari</strong>.
+          <span class="hint">Not the Facebook, Instagram or Gmail in-app browser.</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div class="step-text">
+          Tap the <strong>Share</strong> button
+          <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7.5 7.5 4.5-4.5 4.5 4.5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span>
+          <span class="hint">The square with the arrow, in the toolbar — bottom on iPhone, top on iPad.</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div class="step-text">
+          Scroll the menu and tap
+          <span class="nw"><strong>Add to Home&nbsp;Screen</strong>
+          <span class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8.5v7M8.5 12h7"/></svg></span></span>
+          <span class="hint">Scroll the list until you see it — it sits below "Add to Favorites".</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">4</span>
+        <div class="step-text">
+          Tap <strong>Add</strong> in the top-right corner.
+          <span class="hint">The name can be edited before you save.</span>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- SECONDARY: profile. It DOWNLOADS a file; installing is a separate step,
+       so it must not read like an instant one-tap action. -->
+  <section class="card" id="profileCard">
+    <h2 class="card-title">Optional — install a profile instead</h2>
+    <p style="margin:0;font-size:14.5px;color:var(--muted);line-height:1.5">
+      This <b>downloads a small file</b>. Nothing appears on your Home Screen until you
+      finish the Settings step below — it takes about 15 seconds.
+    </p>
+    <div class="btn-row" id="profileBtnRow">
+      <a class="btn secondary" href="webclip.mobileconfig" rel="nofollow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:18px;height:18px"><path d="M12 3v12"/><path d="m7 10.5 5 5 5-5"/><path d="M4.5 20.5h15"/></svg>
+        Download profile
+      </a>
+    </div>
+    <ol class="steps" style="margin-top:16px">
+      <li>
+        <span class="num">1</span>
+        <div class="step-text">
+          Safari asks <strong>"This website is trying to download a configuration profile"</strong> — tap <strong>Allow</strong>.
+          <span class="hint">It then says "Profile Downloaded". That is expected, not an error.</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">2</span>
+        <div class="step-text">
+          Open <strong>Settings → General → VPN &amp; Device Management</strong>.
+          <span class="hint">Older iOS calls it "Profiles" or "Profiles &amp; Device Management".</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">3</span>
+        <div class="step-text">
+          Tap the downloaded profile → <strong>Install</strong> (top right) → passcode → <strong>Install</strong>.
+          <span class="hint">It may be labelled <i>Not Signed</i> in red. That's normal for a profile that isn't from a paid developer account, and it still installs.</span>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="card">
+    <h2 class="card-title">Nothing happened?</h2>
+    <ol class="steps">
+      <li>
+        <span class="num">?</span>
+        <div class="step-text">
+          <strong>A file downloaded, but no icon appeared.</strong>
+          <span class="hint">That's the profile — it still has to be installed in Settings (steps above), or skip it and use Share → Add to Home Screen.</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">?</span>
+        <div class="step-text">
+          <strong>The Share menu has no "Add to Home Screen".</strong>
+          <span class="hint">You're not in Safari. Tap <kbd>aA</kbd> or <kbd>⋯</kbd> → Open in Safari, then retry.</span>
+        </div>
+      </li>
+      <li>
+        <span class="num">?</span>
+        <div class="step-text">
+          <strong>The icon is there but the page won't load.</strong>
+          <span class="hint">Open <b>{{HOST}}</b> in Safari directly. If that fails, the site is the problem, not the icon.</span>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <p class="switcher">On an Android phone? <a href="android.html">Use the Android steps →</a></p>
+  <p class="foot">Icon opens <b>{{HOST}}</b> full-screen.<br>The icon can be removed any time by long-pressing it.</p>
+</main>
+
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+
+  // in-app browser (Facebook, Instagram, LinkedIn, TikTok, ...)
+  var inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|TikTok|Snapchat|Pinterest|LinkedInApp|MicroMessenger|Twitter/i.test(ua);
+  if (inApp) document.getElementById("inapp").hidden = false;
+
+  // A third-party iOS browser (Chrome, Firefox, Edge, Opera) can download a
+  // profile but cannot install it — offering the button just yields a mystery
+  // file in Downloads. Hide it and point at Safari instead.
+  var otherBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(ua);
+  if (otherBrowser && !inApp) {
+    document.getElementById("notsafari").hidden = false;
+    var row = document.getElementById("profileBtnRow");
+    if (row) row.hidden = true;
+  }
+
+  // launched from the Home Screen already
+  var standalone = window.navigator.standalone === true ||
+                   window.matchMedia("(display-mode: standalone)").matches;
+  if (standalone) document.getElementById("installed").hidden = false;
+})();
+</script>
+</body>
+</html>
