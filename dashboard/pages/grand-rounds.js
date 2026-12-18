@@ -18,9 +18,23 @@ async function ensureGRData() {
     if (!data || !data.rows) throw new Error((data && data.error) || 'no rows');
     GR_DATA = data.rows.map(r => [
       r.month || '', r.mon_date || '', r.mon_topic || '', r.resident || '',
-      r.attending || '', '', '', r.fri_date || '', r.gr_7_8 || '', r.gr_8_9 || '',
-      r.notes || '', (r.tb || '')
+      r.attending || '', r.fri_cme7 || '', r.fri_cme8 || '', r.fri_date || '',
+      r.gr_7_8 || '', r.gr_8_9 || '', r.notes || '', (r.tb || ''), r.id
     ]);
+    try {
+      const saved = JSON.parse(localStorage.getItem('grCmeCodes') || '{}');
+      Object.entries(saved).forEach(([d, c]) => {
+        if (!grCmeCodes[d]) grCmeCodes[d] = c;
+      });
+    } catch {}
+    GR_DATA.forEach(row => {
+      const d = row[7];
+      if (!d) return;
+      const cur = grCmeCodes[d] || {};
+      if (row[5]) cur.hour1 = row[5];
+      if (row[6]) cur.hour2 = row[6];
+      if (cur.hour1 || cur.hour2) grCmeCodes[d] = cur;
+    });
     return true;
   } catch (err) {
     console.error('GR schedule load failed:', err);
@@ -205,6 +219,7 @@ function renderTableRows(meetings) {
     const codes = grCmeCodes[m.date] || {};
     const code1 = codes.hour1 || '';
     const code2 = codes.hour2 || '';
+    const hasSession = m.title1 !== '—' || m.title2 !== '—';
     const facBadge = m.isFaculty ? '<span style="background:var(--yellow-dim);border:1px solid transparent;color:var(--yellow);padding:1px 6px;border-radius:999px;font-size:10px;font-weight:600">FACULTY</span>' : '';
     
     return `
@@ -219,11 +234,11 @@ function renderTableRows(meetings) {
           ${facBadge}
         </td>
         <td style="padding:8px 10px;vertical-align:top">
-          ${m.title1 !== '—' ? `<input type="text" value="${code1}" data-date="${m.date}" data-slot="hour1" class="gr-code-input" style="width:80px;var(--bg-input);color:var(--text-primary);border:1px solid var(--border);border-radius:4px;padding:3px 5px;font-size:12px;font-family:monospace" onchange="updateCode('${m.date}','hour1',this.value)" />` : '<span style="color:var(--text-muted)">—</span>'}
+          ${hasSession ? `<input type="text" value="${code1}" data-date="${m.date}" data-slot="hour1" class="gr-code-input" style="width:80px;var(--bg-input);color:var(--text-primary);border:1px solid var(--border);border-radius:4px;padding:3px 5px;font-size:12px;font-family:monospace" onchange="updateCode('${m.date}','hour1',this.value)" />` : '<span style="color:var(--text-muted)">—</span>'}
         </td>
         <td style="padding:8px 10px;vertical-align:top">${escapeHtml(m.title2)}</td>
         <td style="padding:8px 10px;vertical-align:top">
-          ${m.title2 !== '—' ? `<input type="text" value="${code2}" data-date="${m.date}" data-slot="hour2" class="gr-code-input" style="width:80px;var(--bg-input);color:var(--text-primary);border:1px solid var(--border);border-radius:4px;padding:3px 5px;font-size:12px;font-family:monospace" onchange="updateCode('${m.date}','hour2',this.value)" />` : '<span style="color:var(--text-muted)">—</span>'}
+          ${hasSession ? `<input type="text" value="${code2}" data-date="${m.date}" data-slot="hour2" class="gr-code-input" style="width:80px;var(--bg-input);color:var(--text-primary);border:1px solid var(--border);border-radius:4px;padding:3px 5px;font-size:12px;font-family:monospace" onchange="updateCode('${m.date}','hour2',this.value)" />` : '<span style="color:var(--text-muted)">—</span>'}
         </td>
         <td style="padding:8px 10px;text-align:center;white-space:nowrap">
           <button class="btn btn-sm" style="font-size:10px;padding:3px 7px" onclick="openOutlookForDate('${m.date}','${m.title1}','${m.title2}')" title="Open in Outlook"></button>
@@ -425,32 +440,48 @@ function escapeHtml(s) {
 // CME Code Management
 // ──────────────────────────────────────────────────────────────
 function updateCode(date, slot, value) {
+  const v = (value || '').trim();
   if (!grCmeCodes[date]) grCmeCodes[date] = {};
-  grCmeCodes[date][slot] = value.trim();
-  saveCodesLocally();
+  grCmeCodes[date][slot] = v;
+  try { localStorage.setItem('grCmeCodes', JSON.stringify(grCmeCodes)); } catch {}
+  const row = GR_DATA.find(r => r[7] === date);
+  if (!row || !row[12]) { showToast('Saved locally (schedule row not found)', 'warning'); return; }
+  if (slot === 'hour1') row[5] = v; else row[6] = v;
+  fetch(`/api/conference/schedule/${row[12]}`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(slot === 'hour1' ? { fri_cme7: v } : { fri_cme8: v }),
+  }).then(r => r.json()).then(d => {
+    if (d && d.error) showToast('CME save failed: ' + d.error, 'error');
+    else showToast('CME code saved', 'success');
+  }).catch(() => showToast('CME save failed', 'error'));
 }
 
 function loadCodes() {
   try {
-    const saved = localStorage.getItem('grCmeCodes');
-    if (saved) grCmeCodes = JSON.parse(saved);
+    const saved = JSON.parse(localStorage.getItem('grCmeCodes') || '{}');
+    Object.entries(saved).forEach(([d, c]) => {
+      if (!grCmeCodes[d]) { grCmeCodes[d] = c; return; }
+      if (!grCmeCodes[d].hour1 && c.hour1) grCmeCodes[d].hour1 = c.hour1;
+      if (!grCmeCodes[d].hour2 && c.hour2) grCmeCodes[d].hour2 = c.hour2;
+    });
   } catch {}
 }
 
 function saveCodesLocally() {
   try {
     localStorage.setItem('grCmeCodes', JSON.stringify(grCmeCodes));
-    showToast('Codes saved locally', 'success');
+    showToast('Codes saved', 'success');
   } catch {}
 }
 
-function applyBulkCodes() {
+async function applyBulkCodes() {
   const text = document.getElementById('grBulkCodes').value;
   if (!text.trim()) { showToast('Paste codes first', 'warning'); return; }
-  
+
   const lines = text.split('\n').filter(l => l.trim() && !l.startsWith('#'));
   let count = 0;
-  
+
   for (const line of lines) {
     const parts = line.split(/[,\t;]+/).map(s => s.trim());
     if (parts.length < 2) continue;
@@ -458,12 +489,29 @@ function applyBulkCodes() {
     if (!grCmeCodes[date]) grCmeCodes[date] = {};
     grCmeCodes[date].hour1 = parts[1] || '';
     if (parts.length >= 3) grCmeCodes[date].hour2 = parts[2] || '';
+    const row = GR_DATA.find(r => r[7] === date);
+    if (row && row[12]) {
+      row[5] = grCmeCodes[date].hour1;
+      row[6] = grCmeCodes[date].hour2 || '';
+      try {
+        const resp = await fetch(`/api/conference/schedule/${row[12]}`, {
+          method: 'PUT',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ fri_cme7: row[5] || '', fri_cme8: row[6] || '' }),
+        });
+        const d = await resp.json();
+        if (d && d.error) { showToast('Save failed for ' + date + ': ' + d.error, 'error'); continue; }
+      } catch {
+        showToast('Save failed for ' + date, 'error');
+        continue;
+      }
+    }
     count++;
   }
-  
-  saveCodesLocally();
+
+  try { localStorage.setItem('grCmeCodes', JSON.stringify(grCmeCodes)); } catch {}
   renderGrandRounds();
-  showToast(`✓ Applied ${count} code entries`, 'success');
+  showToast(`✓ Saved ${count} code entries`, 'success');
 }
 
 // ──────────────────────────────────────────────────────────────

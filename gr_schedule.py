@@ -29,7 +29,7 @@ try:
 except Exception:  # pragma: no cover
     _HAS_PSYCOPG2 = False
 
-_Hosts = ("172.16.3.1", "127.0.0.1")   # docker bridge gateway first, then localhost
+_Hosts = ("supabase-db", "172.16.3.1", "127.0.0.1")   # compose network DNS first, then gateway/localhost
 # NOTE: container-localhost 5432 has no listener; only the docker bridge gateway
 # (172.16.3.1) answers. Keep the gateway FIRST so the 2x3s connect_timeout on the
 # dead fallbacks is never paid (cron jobs inherit a short effective window).
@@ -135,7 +135,8 @@ def fetch_dicts() -> list[dict]:
         cur.execute("""
             SELECT id, month, to_char(mon_date,'YYYY-MM-DD') mon_date, mon_topic,
                    mon_resident, mon_attending, tb,
-                   to_char(fri_date,'YYYY-MM-DD') fri_date, fri_gr7, fri_gr8, notes,
+                   to_char(fri_date,'YYYY-MM-DD') fri_date, fri_gr7, fri_gr8,
+                   fri_cme7, fri_cme8, notes,
                    mon_invite_sent_at, mon_reminder_sent_at,
                    fri_invite_sent_at, fri_reminder_sent_at
             FROM unified.grand_rounds

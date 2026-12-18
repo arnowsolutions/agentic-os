@@ -4836,7 +4836,7 @@ def _get_db_conn():
                                 break
             except Exception:
                 continue
-    for host in ("172.16.3.1", "127.0.0.1"):
+    for host in ("supabase-db", "172.16.3.1", "127.0.0.1"):
         try:
             kwargs = dict(host=host, port=5432, dbname="postgres", user="postgres", connect_timeout=3)
             if pw:
@@ -4860,6 +4860,7 @@ def get_conference_schedule():
                 "mon_topic": r["mon_topic"] or "", "resident": r["mon_resident"] or "",
                 "attending": r["mon_attending"] or "", "fri_date": r["fri_date"] or "",
                 "gr_7_8": r["fri_gr7"] or "", "gr_8_9": r["fri_gr8"] or "",
+                "fri_cme7": r.get("fri_cme7") or "", "fri_cme8": r.get("fri_cme8") or "",
                 "notes": r["notes"] or "",
             })
         return {"rows": rows, "count": len(rows)}
@@ -4882,6 +4883,7 @@ async def update_conference_schedule(row_id: int, request: Request):
         allowed = {"month": "month", "mon_date": "mon_date", "mon_topic": "mon_topic",
                    "resident": "mon_resident", "attending": "mon_attending",
                    "fri_date": "fri_date", "gr_7_8": "fri_gr7", "gr_8_9": "fri_gr8",
+                   "fri_cme7": "fri_cme7", "fri_cme8": "fri_cme8",
                    "notes": "notes"}
         updates = []
         values = []
