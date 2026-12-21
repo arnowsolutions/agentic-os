@@ -307,6 +307,13 @@ async def kit_index(slug: str):
     return await kit_file(slug, "index.html")
 
 
+@public.get("/k/{slug}/launch")
+async def kit_launch(slug: str):
+    # Manifest start_url is "./launch" (Chrome requires same-origin) but the
+    # built file is launch.html — serve it at the extensionless path.
+    return await kit_file(slug, "launch.html")
+
+
 @public.get("/k/{slug}/{filename:path}")
 async def kit_file(slug: str, filename: str):
     if not re.match(r"^[a-z0-9-]{1,64}$", slug):

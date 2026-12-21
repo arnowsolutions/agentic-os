@@ -4,7 +4,7 @@
  * the "Install app" prompt to a site that has a manifest AND a service worker
  * with a fetch handler. Keep it boring.
  */
-const VERSION = "hsb-v1";
+const VERSION = "hsb-v2";
 const SHELL = [
   "./",
   "./index.html",

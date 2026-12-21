@@ -35,6 +35,7 @@ def _get_crm_paths():
 
 CRM_ACCESS_LOG_DAYS = 30
 GME_ANNUAL_LIMIT = 1250
+EDUCATION_ALUMNI_FILE = Path(__file__).resolve().parent.parent / "data" / "education_alumni.json"
 
 # ─── AY Filtering ────────────────────────────────────────────────
 
@@ -852,5 +853,16 @@ def get_launchpad(refresh: int = 0):
     _launchpad_cache["ts"] = now
     _launchpad_cache["payload"] = payload
     return payload
+
+
+@router.get("/education-alumni")
+def get_education_alumni():
+    """Return the locally imported education-verification dataset."""
+    if not EDUCATION_ALUMNI_FILE.exists():
+        raise HTTPException(status_code=404, detail="Education dataset has not been imported")
+    try:
+        return json.loads(EDUCATION_ALUMNI_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=500, detail="Education dataset is unreadable") from exc
 
 
